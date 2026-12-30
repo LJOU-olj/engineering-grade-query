@@ -10,19 +10,20 @@
   }
   const subjects=[['quiz1','第一次小考'],['quiz2','第二次小考'],['quiz3','第三次小考'],['midterm','期中考']];
   const hasScore=item=>Number.isFinite(item?.value);
-  function semesterRow(item,pending=false){
-    return `<div class="exam-weight"><span>折合學期分數</span><strong>${pending?'—':point(item)}${!pending&&hasScore(item)?' <small>分</small>':''}</strong></div>`;
+  function semesterRow(item,hideScore=false){
+    return `<div class="exam-weight"><span>折合學期分數</span><strong>${hideScore?'—':point(item)}${!hideScore&&hasScore(item)?' <small>分</small>':''}</strong></div>`;
   }
   function examCard(key,label,exam,released){
     const pending=key==='quiz3'&&!released;
     const recorded=hasScore(exam?.raw);
+    const absent=!pending && key!=='final' && exam?.raw?.value==null;
     const status=pending?'尚未開放':recorded?'已登錄':'未登錄';
-    const value=pending?'—':
+    const value=pending?'—':absent?'缺考':
       point(exam?.raw)+(recorded?'<span>分</span>':'');
     return `<article class="exam-card${pending?' is-pending':''}" data-subject="${key}">
-      <div class="exam-heading"><span class="exam-label">${label}</span><span class="small-tag">${status}</span></div>
+      <div class="exam-heading"><span class="exam-label">${label}</span>${absent?'':`<span class="small-tag">${status}</span>`}</div>
       <div class="exam-score${pending||!recorded?' unrecorded':''}">${value}</div>
-      ${semesterRow(exam?.weighted,pending)}
+      ${semesterRow(exam?.weighted,pending||absent)}
     </article>`;
   }
   function reportCard(report){
